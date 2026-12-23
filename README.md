@@ -181,6 +181,22 @@ of function fields over a perfect field `k` (degrees and genera relative to `k`)
   unramified outside `0, 1, ∞`: **`2 g_L − 2 = [L : k(x)] − c₀ − c₁ − c_∞`** (`genus_belyi`, with
   `c_a` the number of places of `L` over `a`).
 
+## For agents: fast local builds
+
+`lake exe cache get` covers Mathlib only. After every successful build of `main`, CI publishes
+the build outputs of this repository as the public release `lake-cache-<key>`, where the key
+hashes `lake-manifest.json` and `lean-toolchain`. Instead of `lake exe cache get`, run
+
+```bash
+scripts/fetch-lake-cache.sh
+```
+
+It runs `lake exe cache get`, downloads and extracts the matching release with `curl` (no
+token; needs `xz`), and reports via `lake build --no-build` the modules that are not up to
+date: normally only those changed on the current branch, which `lake build` then rebuilds.
+Rerunning it is cheap. If the branch changed `lake-manifest.json` or `lean-toolchain`, the
+newest release is used with a warning. See the comment at the top of the script for options.
+
 ## Plan
 
 See `Blueprint.md` (reuse check, route, milestones W1–W12).
